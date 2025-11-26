@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    
+    <!-- Bootstrap 4 CDN -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+    
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css" integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
+    
+    <link rel="stylesheet" href="styles.css">
+    <script src="scripts.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-center h-100">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Log In</h3>
+
+                </div>
+                <div class="card-body">
+                    <form id="login-form">
+                        <div class="input-group form-group">
+                            <div class="input-group-prepend">
+                                <!-- <span class="input-group-text"><i class="fas fa-user"></i></span> -->
+                            </div>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="Username">
+                        </div>
+                        <div class="input-group form-group">
+                            <div class="input-group-prepend">
+                                <!-- <span class="input-group-text"><i class="fas fa-key"></i></span> -->
+                            </div>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Password">
+                        </div>
+                        <div class="form-group">
+                            <input type="submit" value="Login" class="btn float-right login_btn">
+                        </div>
+                    </form>
+                    
+                    <!-- Buttons for fetching data and logout -->
+                    <div id="button-container" style="display: none;">
+                        <button id="Data-Produk" class="btn btn-primary mb-2">Get Produk Data</button>
+                        <button id="Data-Order" class="btn btn-primary mb-2">Get Order Data</button>
+                        <button id="Data-Pelanggan" class="btn btn-primary mb-2">Get Pelanggan Data</button>
+                        <button id="Data-Order-Item" class="btn btn-primary mb-2">Get Order Item Data</button>
+                        <button id="logout-button" class="btn btn-danger" onclick="logout()">Logout</button>
+                    </div>
+                    
+                    <div id="protected-data" class="mt-3"></div>
+                    <!-- Display Movie Data Table -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery, Bootstrap JS, and custom script -->
+    <script src="scripts.js"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+    if (localStorage.getItem('access')) {
+        $('#login-form').hide();
+        $('#button-container').show();
+    }
+});
+
+// Login Function
+$('#login-form').on('submit', function(e) {
+    e.preventDefault();
+    $.ajax({
+        type: 'POST',
+        url: 'http://127.0.0.1:8000/api/token/',
+        data: {
+            'username': $('#username').val(),
+            'password': $('#password').val()
+        },
+        success: function(response) {
+            localStorage.setItem('access', response.access);
+            localStorage.setItem('refresh', response.refresh);
+            alert('Login successful!');
+            $('#login-form').hide();
+            $('#button-container').show();
+            $('#Data-Produk').show();
+            $('#Data-Order').show();
+            $('#Data-Pelanggan').show();
+            $('#Data-Order-Item').show();
+        },
+        error: function(response) {
+            alert('Login failed!');
+        }
+    });
+});
+
+
+
+// Fetch Customer Data
+$('#Data-Order').on('click', function() {
+$.ajax({
+type: 'GET',
+url: 'http://127.0.0.1:8000/api/order/', // Replace with the actual customer API endpoint
+headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('access')
+},
+success: function(data) {
+    // Generate Table from JSON data
+    let tableHTML = '<table class="table table-bordered">';
+    tableHTML += '<thead><tr>';
+    // Table Headers
+    if (data.length > 0) {
+        Object.keys(data[0]).forEach(function(key) {
+            tableHTML += `<th>${key}</th>`;
+        });
+        tableHTML += '</tr></thead><tbody>';
+        // Table Rows
+        data.forEach(function(item) {
+            tableHTML += '<tr>';
+            Object.values(item).forEach(function(value) {
+                tableHTML += `<td>${value}</td>`;
+            });
+            tableHTML += '</tr>';
+        });
+        tableHTML += '</tbody></table>';
+    } else {
+        tableHTML += '<tr><td colspan="100%">No data available</td></tr>';
+        tableHTML += '</tbody></table>';
+    }
+    $('#protected-data').html(tableHTML);
+},
+error: function() {
+    alert('Failed to fetch product data');
+}
+});
+});
+
+// Fetch Order Data
+$('#Data-Pelanggan').on('click', function() {
+$.ajax({
+type: 'GET',
+url: 'http://127.0.0.1:8000/api/pelanggan/', // Replace with the actual booking API endpoint
+headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('access')
+},
+success: function(data) {
+    // Generate Table from JSON data
+    let tableHTML = '<table class="table table-bordered">';
+    tableHTML += '<thead><tr>';
+    // Table Headers
+    if (data.length > 0) {
+        Object.keys(data[0]).forEach(function(key) {
+            tableHTML += `<th>${key}</th>`;
+        });
+        tableHTML += '</tr></thead><tbody>';
+        // Table Rows
+        data.forEach(function(item) {
+            tableHTML += '<tr>';
+            Object.values(item).forEach(function(value) {
+                tableHTML += `<td>${value}</td>`;
+            });
+            tableHTML += '</tr>';
+        });
+        tableHTML += '</tbody></table>';
+    } else {
+        tableHTML += '<tr><td colspan="100%">No data available</td></tr>';
+        tableHTML += '</tbody></table>';
+    }
+    $('#protected-data').html(tableHTML);
+},
+error: function() {
+    alert('Failed to fetch booking data');
+}
+});
+});
+
+// Fetch Orderitem
+$('#Data-Order').on('click', function() {
+$.ajax({
+type: 'GET',
+url: 'http://127.0.0.1:8000/api/order/', // Replace with the actual booking API endpoint
+headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('access')
+},
+success: function(data) {
+    // Generate Table from JSON data
+    let tableHTML = '<table class="table table-bordered">';
+    tableHTML += '<thead><tr>';
+    // Table Headers
+    if (data.length > 0) {
+        Object.keys(data[0]).forEach(function(key) {
+            tableHTML += `<th>${key}</th>`;
+        });
+        tableHTML += '</tr></thead><tbody>';
+        // Table Rows
+        data.forEach(function(item) {
+            tableHTML += '<tr>';
+            Object.values(item).forEach(function(value) {
+                tableHTML += `<td>${value}</td>`;
+            });
+            tableHTML += '</tr>';
+        });
+        tableHTML += '</tbody></table>';
+    } else {
+        tableHTML += '<tr><td colspan="100%">No data available</td></tr>';
+        tableHTML += '</tbody></table>';
+    }
+    $('#protected-data').html(tableHTML);
+},
+error: function() {
+    alert('Failed to fetch booking data');
+}
+});
+});
+
+// Fetch Orderitem
+$('#Data-Order-Item').on('click', function() {
+$.ajax({
+type: 'GET',
+url: 'http://127.0.0.1:8000/api/orderitem/', // Replace with the actual booking API endpoint
+headers: {
+    'Authorization': 'Bearer ' + localStorage.getItem('access')
+},
+success: function(data) {
+    // Generate Table from JSON data
+    let tableHTML = '<table class="table table-bordered">';
+    tableHTML += '<thead><tr>';
+    // Table Headers
+    if (data.length > 0) {
+        Object.keys(data[0]).forEach(function(key) {
+            tableHTML += `<th>${key}</th>`;
+        });
+        tableHTML += '</tr></thead><tbody>';
+        // Table Rows
+        data.forEach(function(item) {
+            tableHTML += '<tr>';
+            Object.values(item).forEach(function(value) {
+                tableHTML += `<td>${value}</td>`;
+            });
+            tableHTML += '</tr>';
+        });
+        tableHTML += '</tbody></table>';
+    } else {
+        tableHTML += '<tr><td colspan="100%">No data available</td></tr>';
+        tableHTML += '</tbody></table>';
+    }
+    $('#protected-data').html(tableHTML);
+},
+error: function() {
+    alert('Failed to fetch booking data');
+}
+});
+});
+
+// Fetch User Data
+$('#Data-Produk').on('click', function() {
+    $.ajax({
+        type: 'GET',
+        url: 'http://127.0.0.1:8000/api/produk/', // Replace with your API endpoint
+        headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('access')
+        },
+        success: function(data) {
+            // Generate Table from JSON data
+            let tableHTML = '<table class="table table-bordered">';
+            tableHTML += '<thead><tr>';
+            // Table Headers
+            if (data.length > 0) {
+                Object.keys(data[0]).forEach(function(key) {
+                    tableHTML += `<th>${key}</th>`;
+                });
+                tableHTML += '</tr></thead><tbody>';
+                // Table Rows
+                data.forEach(function(item) {
+                    tableHTML += '<tr>';
+                    Object.values(item).forEach(function(value) {
+                        tableHTML += `<td>${value}</td>`;
+                    });
+                    tableHTML += '</tr>';
+                });
+                tableHTML += '</tbody></table>';
+            } else {
+                tableHTML += '<tr><td colspan="100%">No data available</td></tr>';
+                tableHTML += '</tbody></table>';
+            }
+            $('#protected-data').html(tableHTML);
+        },
+        error: function() {
+            alert('Failed to fetch data');
+        }
+    });
+});
+
+
+// Logout Function
+function logout() {
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    alert('You have been logged out.');
+    $('#login-form').show();
+    $('#button-container').hide();
+    $('#protected-data').empty();
+}
+    </script>
+</body>
+</html>

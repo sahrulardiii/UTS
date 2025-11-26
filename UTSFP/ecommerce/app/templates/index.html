@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with jQuery</title>
+    <link href="styles.css">
+    <script src="scripts.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;  
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <form id="Login-form">
+        <h2>Login</h2>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        
+        <button type="submit">Login</button>
+    </form>
+    
+    <button id="Logout-button" style="display: none;" onclick="Logout()">Logout</button>
+
+    <div id="protected-data"></div>
+
+    <script>
+        $(document).ready(function () {
+            // Check if access token exists in localStorage
+            if (localStorage.getItem('access')) {
+                $('#Login-form').hide();
+                $('#Logout-button').show();
+            }
+
+            // Login function
+            $('#Login-form').on('submit', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    type: 'POST',
+                    url: 'http://127.0.0.1:8000/api/token/',
+                    data: {
+                        username: $('#username').val(),
+                        password: $('#password').val(),
+                    },
+                    success: function (response) {
+                        localStorage.setItem('access', response.access);
+                        localStorage.setItem('refresh', response.refresh);
+                        alert('Login successful');
+                        $('#Login-form').hide();
+                        $('#Logout-button').show();
+                    },
+                    error: function (response) {
+                        alert('Login failed');
+                    }
+                });
+            });
+        });
+
+        // Logout function
+        function Logout() {
+            localStorage.removeItem('access');
+            localStorage.removeItem('refresh');
+            alert('You have been logged out.');
+
+            $('#Login-form').show();
+            $('#Logout-button').hide();
+            $('#protected-data').empty();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login with jQuery</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="scripts.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <form id="Login-form">
+        <h2>Login</h2>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+        
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        
+        <button type="submit">Login</button>
+    </form>
+    <button id="Logout-button" style="display: none;" onclick="Logout()">Logout</button>
+    <button id="Data-produk" style="display: none;">Data Produk</button>
+    <div id="protected-data-produk"></div>
+
+    <button id="Data-order" style="display: none;">Data Order</button>
+    <div id="protected-data-order"></div>
+
+    <button id="Data-pelanggan" style="display: none;">Data Pelanggan</button>
+    <div id="protected-data-pelanggan"></div>
+
+    <button id="Data-order-item" style="display: none;">Data Order Item</button>
+    <div id="protected-data-order-item"></div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

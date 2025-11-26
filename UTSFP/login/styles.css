@@ -1,0 +1,28 @@
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+table, th, td {
+    border: 1px solid #ddd;
+}
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+th {
+    background-color: #f4f4f4;
+}
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+.container {
+    margin-top: 30px;
+}
+.login_btn {
+    background-color: #007bff;
+    color: white;
+}
+.login_btn:hover {
+    background-color: #0056b3;
+}
